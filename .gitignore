@@ -1,0 +1,8 @@
+# Sekrety — publiczne repozytorium nie jest miejscem na hasła i klucze.
+.env
+.env.*
+*.key
+
+# Pliki systemowe
+.DS_Store
+Thumbs.db

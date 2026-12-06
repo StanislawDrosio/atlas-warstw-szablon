@@ -1,0 +1,20 @@
+Program na maszynę W
+Symulator: symulator wskazany przez prowadzącego
+Adres zastępczy (podmień na link z zajęć): https://example.com/maszyna-w
+
+=== Poziom 0: program z zajęć ===
+Wklej tutaj gotowy program wskazany przez prowadzącego.
+Nie dopisuj rozkazów z innej maszyny.
+
+=== Poziom 1: mój program ===
+
+
+=== Poziom 2: wersja krótsza ===
+Co udało się usunąć bez zmiany wyniku:
+
+
+=== Przebieg, który widać na zrzucie ===
+Wejście:
+Wyjście:
+Skąd wiem, że wynik jest dobry:
+Plik zrzutu: screenshots/uruchomienie.png

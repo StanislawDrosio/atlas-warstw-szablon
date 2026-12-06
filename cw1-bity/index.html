@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bity — Atlas warstw</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#tresc">Przejdź do treści</a>
+  <div class="wrap">
+    <header class="site-header">
+      <p class="eyebrow"><a href="../index.html">Atlas warstw</a> · ćwiczenie 1</p>
+      <h1>Bity i zapis szesnastkowy</h1>
+      <p class="lead">Szkielet konwertera. Funkcje <code>naBity</code> i <code>naHex</code> czekają na kod — Twój albo z AI. Werdykt należy do przycisku „Sprawdź przykłady” i do Twojego ręcznego przeliczenia.</p>
+    </header>
+
+    <main id="tresc">
+      <p class="banner">Karta zadania, poziomy i sposób liczenia na kartce: plik README tego folderu, czytany w serwisie GitHub.</p>
+
+      <form id="formularz" class="panel">
+        <label for="liczba">Liczba całkowita ≥ 0</label>
+        <input id="liczba" name="liczba" type="text" inputmode="numeric" pattern="[0-9]+" placeholder="np. 13" autocomplete="off" required>
+        <div class="actions">
+          <button type="submit">Przelicz</button>
+          <button type="button" class="secondary" id="sprawdz">Sprawdź przykłady</button>
+        </div>
+        <p id="pojedynczy" aria-live="polite"></p>
+      </form>
+
+      <h2>Klucz przykładów</h2>
+      <div id="klucz"></div>
+
+      <h2>Wynik sprawdzenia</h2>
+      <div id="wyniki"><p class="meta">Uruchom „Sprawdź przykłady”, gdy wkleisz funkcje.</p></div>
+    </main>
+
+    <footer class="site-footer">
+      <p><a href="../index.html">Wróć do atlasu</a></p>
+    </footer>
+  </div>
+
+  <script>
+    /* ========== TU EDYTUJESZ ========== */
+
+    // POZIOM 0.
+    // Zwróć tekst z samych znaków 0 i 1, bez przedrostka.
+    // Przykład: naBity(13) ma zwrócić "1101". Liczba 0 ma zwrócić "0".
+    function naBity(liczba) {
+      return "";
+    }
+
+    // POZIOM 0.
+    // Zwróć tekst z wielkich znaków 0-9 i A-F, bez przedrostka.
+    // Przykład: naHex(13) ma zwrócić "D", naHex(255) ma zwrócić "FF".
+    function naHex(liczba) {
+      return "";
+    }
+
+    // POZIOM 2. Dopisz własne wiersze. Oczekiwany wynik policz najpierw ręcznie.
+    // Przykład linii: { liczba: 16, bity: "10000", hex: "10" },
+    var mojeTesty = [];
+
+    /* ========== PRZYRZĄD — poniżej nie musisz nic zmieniać na poziomie 0 ========== */
+
+    var PRZYKLADY = [
+      { liczba: 0, bity: "0", hex: "0" },
+      { liczba: 1, bity: "1", hex: "1" },
+      { liczba: 10, bity: "1010", hex: "A" },
+      { liczba: 13, bity: "1101", hex: "D" },
+      { liczba: 255, bity: "11111111", hex: "FF" }
+    ];
+
+    function jakoTekst(wynik) {
+      if (typeof wynik !== "string") {
+        return { ok: false, tekst: "oczekiwano tekstu, a funkcja zwróciła " + (wynik === null ? "null" : typeof wynik) };
+      }
+      if (wynik.trim() === "") {
+        return { ok: false, tekst: "pusto — funkcja nadal jest szkieletem albo nic nie zwróciła" };
+      }
+      return { ok: true, tekst: wynik.trim() };
+    }
+
+    function ocena(faktyczny, oczekiwany, wzor) {
+      var pakiet = jakoTekst(faktyczny);
+      if (!pakiet.ok) {
+        return { zgodne: false, opis: pakiet.tekst };
+      }
+      var tekst = wzor === "hex" ? pakiet.tekst.toUpperCase() : pakiet.tekst;
+      var oczekiwanyTekst = wzor === "hex" ? String(oczekiwany).toUpperCase() : oczekiwany;
+      var formatOk = wzor === "hex" ? /^[0-9A-F]+$/.test(tekst) : /^[01]+$/.test(tekst);
+      if (!formatOk) {
+        return { zgodne: false, opis: "zły format: „" + tekst + "”" };
+      }
+      if (tekst !== oczekiwanyTekst) {
+        return { zgodne: false, opis: "jest „" + tekst + "”, oczekiwano „" + oczekiwanyTekst + "”" };
+      }
+      return { zgodne: true, opis: tekst };
+    }
+
+    function wierszTabeli(komorki, naglowek) {
+      var tr = document.createElement("tr");
+      for (var i = 0; i < komorki.length; i++) {
+        var td = document.createElement(naglowek ? "th" : "td");
+        td.textContent = komorki[i].tekst;
+        if (komorki[i].klasa) {
+          td.className = komorki[i].klasa;
+        }
+        tr.appendChild(td);
+      }
+      return tr;
+    }
+
+    function tabela(wiersze) {
+      var table = document.createElement("table");
+      table.appendChild(wierszTabeli([
+        { tekst: "Liczba" },
+        { tekst: "Bity" },
+        { tekst: "Hex" },
+        { tekst: "Werdykt" }
+      ], true));
+      for (var i = 0; i < wiersze.length; i++) {
+        table.appendChild(wierszTabeli(wiersze[i], false));
+      }
+      var scroll = document.createElement("div");
+      scroll.className = "table-scroll";
+      scroll.appendChild(table);
+      return scroll;
+    }
+
+    function sprawdzListe(lista, tytul) {
+      var fragment = document.createDocumentFragment();
+      var naglowek = document.createElement("h3");
+      naglowek.textContent = tytul;
+      fragment.appendChild(naglowek);
+      if (lista.length === 0) {
+        var pusty = document.createElement("p");
+        pusty.className = "meta";
+        pusty.textContent = "Brak własnych testów. To jest poziom 2 — na poziomie 0 możesz to zostawić.";
+        fragment.appendChild(pusty);
+        return fragment;
+      }
+      var wiersze = [];
+      for (var i = 0; i < lista.length; i++) {
+        var test = lista[i];
+        var bity;
+        var hex;
+        try {
+          bity = ocena(naBity(test.liczba), test.bity, "bity");
+          hex = ocena(naHex(test.liczba), test.hex, "hex");
+        } catch (blad) {
+          bity = { zgodne: false, opis: "wyjątek: " + blad.message };
+          hex = { zgodne: false, opis: "—" };
+        }
+        var zgodne = bity.zgodne && hex.zgodne;
+        wiersze.push([
+          { tekst: String(test.liczba) },
+          { tekst: bity.opis, klasa: bity.zgodne ? "ok" : "bad" },
+          { tekst: hex.opis, klasa: hex.zgodne ? "ok" : "bad" },
+          { tekst: zgodne ? "OK" : "błąd", klasa: zgodne ? "ok" : "bad" }
+        ]);
+      }
+      fragment.appendChild(tabela(wiersze));
+      return fragment;
+    }
+
+    function rysujKlucz() {
+      var miejsce = document.getElementById("klucz");
+      var wiersze = PRZYKLADY.map(function (test) {
+        return [
+          { tekst: String(test.liczba) },
+          { tekst: test.bity },
+          { tekst: test.hex },
+          { tekst: "wzorzec" }
+        ];
+      });
+      miejsce.appendChild(tabela(wiersze));
+    }
+
+    function czytajLiczbe(surowy) {
+      var tekst = String(surowy).trim();
+      if (!/^[0-9]+$/.test(tekst)) {
+        return { ok: false, komunikat: "Wpisz liczbę całkowitą z samych cyfr, bez minusa i bez przecinka." };
+      }
+      var liczba = Number(tekst);
+      if (!Number.isSafeInteger(liczba)) {
+        return { ok: false, komunikat: "Ta liczba jest za duża na bezpieczne liczenie w przeglądarce. Zostań przy przykładach z karty i przy własnych testach do kilku milionów." };
+      }
+      return { ok: true, liczba: liczba };
+    }
+
+    document.getElementById("formularz").addEventListener("submit", function (zdarzenie) {
+      zdarzenie.preventDefault();
+      var miejsce = document.getElementById("pojedynczy");
+      var odczyt = czytajLiczbe(document.getElementById("liczba").value);
+      miejsce.textContent = "";
+      if (!odczyt.ok) {
+        miejsce.textContent = odczyt.komunikat;
+        return;
+      }
+      try {
+        var bity = naBity(odczyt.liczba);
+        var hex = naHex(odczyt.liczba);
+        var opisBity = jakoTekst(bity);
+        var opisHex = jakoTekst(hex);
+        var tekstBity = opisBity.tekst;
+        var tekstHex = opisHex.ok ? opisHex.tekst.toUpperCase() : opisHex.tekst;
+        miejsce.textContent = "Bity: " + tekstBity + ". Hex: " + tekstHex + ".";
+      } catch (blad) {
+        miejsce.textContent = "Funkcja przerwała działanie: " + blad.message;
+      }
+    });
+
+    document.getElementById("sprawdz").addEventListener("click", function () {
+      var miejsce = document.getElementById("wyniki");
+      miejsce.textContent = "";
+      miejsce.appendChild(sprawdzListe(PRZYKLADY, "Przykłady z karty"));
+      miejsce.appendChild(sprawdzListe(mojeTesty, "Moje testy (poziom 2)"));
+    });
+
+    rysujKlucz();
+  </script>
+</body>
+</html>

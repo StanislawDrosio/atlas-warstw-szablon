@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pogoda bez klucza — Atlas warstw</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#tresc">Przejdź do treści</a>
+  <div class="wrap">
+    <header class="site-header">
+      <p class="eyebrow"><a href="../index.html">Atlas warstw</a> · ćwiczenie 4, poziom 2</p>
+      <h1>Pogoda z Open-Meteo</h1>
+      <p class="lead">Przycisk ma pobrać ten sam adres, który możesz otworzyć w pasku przeglądarki. Klucza API tu nie ma i nie dokładaj go.</p>
+    </header>
+
+    <main id="tresc">
+      <p class="banner">Najpierw otwórz stałą <code>ADRES_POGODY</code> w nowej karcie i znajdź temperaturę w odpowiedzi. Dopiero potem wklej kod w funkcję <code>pobierzPogode</code>.</p>
+
+      <div class="panel">
+        <p>Adres zapisany w stronie: <code id="adres"></code></p>
+        <div class="actions">
+          <button type="button" id="pobierz">Pobierz temperaturę</button>
+        </div>
+        <p id="wynik" aria-live="polite">Uzupełnij funkcję pobierzPogode w tym pliku (poziom 2).</p>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p><a href="../index.html">Wróć do atlasu</a>. Współrzędne miasta, nie adres domu.</p>
+    </footer>
+  </div>
+
+  <script>
+    // Przykładowe współrzędne Katowic, przybliżone. Możesz zmienić liczby na inne miasto.
+    // Dokumentacja: https://open-meteo.com/en/docs
+    var ADRES_POGODY = "https://api.open-meteo.com/v1/forecast?latitude=50.26&longitude=19.02&current=temperature_2m";
+
+    // POZIOM 2.
+    // Po kliknięciu pobierz ADRES_POGODY i wpisz temperaturę do elementu "wynik".
+    // Zanim uznasz wynik za dobry, porównaj go z tym, co widzisz po otwarciu ADRES_POGODY w pasku adresu.
+    function pobierzPogode() {
+      document.getElementById("wynik").textContent = "Uzupełnij funkcję pobierzPogode. Adres bez klucza jest w stałej ADRES_POGODY.";
+    }
+
+    document.getElementById("adres").textContent = ADRES_POGODY;
+    document.getElementById("pobierz").addEventListener("click", function () {
+      try {
+        pobierzPogode();
+      } catch (blad) {
+        document.getElementById("wynik").textContent = "Funkcja przerwała działanie: " + blad.message;
+      }
+    });
+  </script>
+</body>
+</html>
