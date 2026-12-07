@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Licznik kroków — Atlas warstw</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#tresc">Przejdź do treści</a>
+  <div class="wrap">
+    <header class="site-header">
+      <p class="eyebrow"><a href="../index.html">Atlas warstw</a> · ćwiczenie 2</p>
+      <h1>Wyszukiwanie i licznik kroków</h1>
+      <p class="lead">Krok to jedno porównanie szukanej wartości z elementem listy. Pomiary z poziomu 1 rób dwoma pierwszymi przyciskami. Trzeci przycisk uruchamia wersję z błędem.</p>
+    </header>
+
+    <main id="tresc">
+      <p class="banner">Opis algorytmów i schemat blokowy są w README tego folderu. Tę stronę otwierasz po publikacji w GitHub Pages.</p>
+
+      <div class="panel">
+        <h2>Lista</h2>
+        <p id="lista"></p>
+        <p class="meta">16 liczb, ustawionych rosnąco. Pierwsze miejsce to miejsce 1.</p>
+        <label for="cel">Szukana liczba</label>
+        <input id="cel" type="text" inputmode="numeric" placeholder="np. 47" autocomplete="off">
+        <div class="actions">
+          <button type="button" id="liniowo">Szukaj liniowo</button>
+          <button type="button" id="binarnie">Szukaj binarnie</button>
+          <button type="button" class="secondary" id="ai">Wersja od AI (poziom 2)</button>
+          <button type="button" class="secondary" id="porownaj">Porównaj wersję AI z pomiarem</button>
+        </div>
+      </div>
+
+      <h2>Wynik</h2>
+      <div id="wynik" aria-live="polite"><p class="meta">Wybierz liczbę i sposób szukania.</p></div>
+    </main>
+
+    <footer class="site-footer">
+      <p><a href="../index.html">Wróć do atlasu</a></p>
+    </footer>
+  </div>
+
+  <script>
+    var LISTA = [2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35, 38, 41, 44, 47];
+    var LIMIT_KROKOW = 32;
+
+    function szukajLiniowo(tablica, cel) {
+      var slad = [];
+      for (var i = 0; i < tablica.length; i++) {
+        var trafienie = tablica[i] === cel;
+        slad.push({
+          miejsce: i + 1,
+          wartosc: tablica[i],
+          werdykt: trafienie ? "równe — koniec" : "nierówne — sprawdzam dalej"
+        });
+        if (trafienie) {
+          return { znaleziono: true, miejsce: i + 1, kroki: slad.length, slad: slad, przerwane: false };
+        }
+      }
+      return { znaleziono: false, miejsce: null, kroki: slad.length, slad: slad, przerwane: false };
+    }
+
+    function szukajBinarnie(tablica, cel) {
+      var lewy = 0;
+      var prawy = tablica.length - 1;
+      var slad = [];
+      while (lewy <= prawy) {
+        var srodek = Math.floor((lewy + prawy) / 2);
+        var wartosc = tablica[srodek];
+        if (wartosc === cel) {
+          slad.push({ miejsce: srodek + 1, wartosc: wartosc, werdykt: "równe — koniec" });
+          return { znaleziono: true, miejsce: srodek + 1, kroki: slad.length, slad: slad, przerwane: false };
+        }
+        if (wartosc < cel) {
+          slad.push({ miejsce: srodek + 1, wartosc: wartosc, werdykt: "za mała — zostawiam prawą część" });
+          lewy = srodek + 1;
+        } else {
+          slad.push({ miejsce: srodek + 1, wartosc: wartosc, werdykt: "za duża — zostawiam lewą część" });
+          prawy = srodek - 1;
+        }
+      }
+      return { znaleziono: false, miejsce: null, kroki: slad.length, slad: slad, przerwane: false };
+    }
+
+    /* ========== TU EDYTUJESZ NA POZIOMIE 2 ========== */
+
+    // POZIOM 2. Propozycja AI. Ma błąd. Pomiarów z poziomu 1 nie rób tą funkcją.
+    // Popraw ją tak, aby przycisk „Porównaj wersję AI z pomiarem” pokazał zgodę.
+    function szukajBinarnieOdAI(tablica, cel) {
+      var lewy = 0;
+      var prawy = tablica.length - 1;
+      var slad = [];
+      while (lewy <= prawy) {
+        if (slad.length >= LIMIT_KROKOW) {
+          return { znaleziono: false, miejsce: null, kroki: slad.length, slad: slad, przerwane: true };
+        }
+        var srodek = Math.floor((lewy + prawy) / 2);
+        var wartosc = tablica[srodek];
+        if (wartosc === cel) {
+          slad.push({ miejsce: srodek + 1, wartosc: wartosc, werdykt: "równe — koniec" });
+          return { znaleziono: true, miejsce: srodek + 1, kroki: slad.length, slad: slad, przerwane: false };
+        }
+        if (wartosc < cel) {
+          slad.push({ miejsce: srodek + 1, wartosc: wartosc, werdykt: "za mała — zostawiam prawą część" });
+          lewy = srodek;
+        } else {
+          slad.push({ miejsce: srodek + 1, wartosc: wartosc, werdykt: "za duża — zostawiam lewą część" });
+          prawy = srodek - 1;
+        }
+      }
+      return { znaleziono: false, miejsce: null, kroki: slad.length, slad: slad, przerwane: false };
+    }
+
+    /* ========== PRZYRZĄD ========== */
+
+    function czytajCel(surowy) {
+      var tekst = String(surowy).trim();
+      if (!/^-?\d+$/.test(tekst)) {
+        return { ok: false, komunikat: "Wpisz liczbę całkowitą, na przykład 47 albo 3." };
+      }
+      return { ok: true, liczba: Number(tekst) };
+    }
+
+    function naglowekWyniku(nazwa, wynik, cel) {
+      if (wynik.przerwane) {
+        return nazwa + ": przerwane po " + wynik.kroki + " krokach. To wygląda na pętlę, która nie potrafi się skończyć.";
+      }
+      if (wynik.znaleziono) {
+        return nazwa + ": liczba " + cel + " jest na miejscu " + wynik.miejsce + ". Porównań: " + wynik.kroki + ".";
+      }
+      return nazwa + ": liczby " + cel + " nie ma na liście. Porównań: " + wynik.kroki + ".";
+    }
+
+    function pokaz(nazwa, wynik, cel) {
+      var miejsce = document.getElementById("wynik");
+      miejsce.textContent = "";
+      var tytul = document.createElement("p");
+      tytul.textContent = naglowekWyniku(nazwa, wynik, cel);
+      miejsce.appendChild(tytul);
+      var lista = document.createElement("ol");
+      lista.className = "log";
+      for (var i = 0; i < wynik.slad.length; i++) {
+        var krok = wynik.slad[i];
+        var li = document.createElement("li");
+        li.textContent = "miejsce " + krok.miejsce + ", wartość " + krok.wartosc + " — " + krok.werdykt;
+        lista.appendChild(li);
+      }
+      miejsce.appendChild(lista);
+    }
+
+    function teSameWyniki(a, b) {
+      return a.znaleziono === b.znaleziono && a.miejsce === b.miejsce && a.przerwane === false && b.przerwane === false;
+    }
+
+    function porownaj() {
+      var miejsce = document.getElementById("wynik");
+      miejsce.textContent = "";
+      var cele = [LISTA[0], LISTA[7], LISTA[LISTA.length - 1], 3, 100];
+      var tabela = document.createElement("table");
+      var naglowek = document.createElement("tr");
+      ["Szukana", "Pomiar", "Wersja AI", "Zgoda"].forEach(function (nazwa) {
+        var th = document.createElement("th");
+        th.textContent = nazwa;
+        naglowek.appendChild(th);
+      });
+      tabela.appendChild(naglowek);
+      var zgodneWszystkie = true;
+      for (var i = 0; i < cele.length; i++) {
+        var cel = cele[i];
+        var pomiar = szukajBinarnie(LISTA, cel);
+        var odAI = szukajBinarnieOdAI(LISTA, cel);
+        var zgodne = teSameWyniki(pomiar, odAI);
+        if (!zgodne) {
+          zgodneWszystkie = false;
+        }
+        var tr = document.createElement("tr");
+        [String(cel), naglowekWyniku("pomiar", pomiar, cel), naglowekWyniku("AI", odAI, cel), zgodne ? "OK" : "błąd"].forEach(function (tekst, indeks) {
+          var td = document.createElement("td");
+          td.textContent = tekst;
+          if (indeks === 3) {
+            td.className = zgodne ? "ok" : "bad";
+          }
+          tr.appendChild(td);
+        });
+        tabela.appendChild(tr);
+      }
+      var podsumowanie = document.createElement("p");
+      podsumowanie.textContent = zgodneWszystkie
+        ? "Na tych przykładach wersja AI zgadza się z pomiarem. Zostaje zdanie w README: co było nie tak."
+        : "Na części przykładów wersja AI rozjeżdża się z pomiarem albo wpada w limit kroków. Popraw funkcję szukajBinarnieOdAI.";
+      var scroll = document.createElement("div");
+      scroll.className = "table-scroll";
+      scroll.appendChild(tabela);
+      miejsce.appendChild(podsumowanie);
+      miejsce.appendChild(scroll);
+    }
+
+    function uruchom(nazwa, funkcja) {
+      var odczyt = czytajCel(document.getElementById("cel").value);
+      if (!odczyt.ok) {
+        document.getElementById("wynik").textContent = odczyt.komunikat;
+        return;
+      }
+      pokaz(nazwa, funkcja(LISTA, odczyt.liczba), odczyt.liczba);
+    }
+
+    document.getElementById("lista").textContent = LISTA.join(", ");
+    document.getElementById("liniowo").addEventListener("click", function () {
+      uruchom("Liniowo", szukajLiniowo);
+    });
+    document.getElementById("binarnie").addEventListener("click", function () {
+      uruchom("Binarnie", szukajBinarnie);
+    });
+    document.getElementById("ai").addEventListener("click", function () {
+      uruchom("Wersja od AI", szukajBinarnieOdAI);
+    });
+    document.getElementById("porownaj").addEventListener("click", porownaj);
+  </script>
+</body>
+</html>
